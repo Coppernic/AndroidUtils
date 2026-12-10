@@ -24,6 +24,9 @@ of throwing a `NullPointerException`:
 - `AppHelper.getAppVersionName` returns `""`
 - `AppHelper.getAppSignatures` returns an empty list
 - `PackageManagerHelper` reports an empty package name to `PackageObserver`
+- Code paths for Android versions below 10 are removed. On `install`, `PackageManagerHelper` no longer looks up the
+  hidden `PackageManager.installPackage` / `deletePackage` methods in its constructor; the `flags` and
+  `installerPackageName` parameters were already ignored since Android 7 and still are.
 
 ### Build
 

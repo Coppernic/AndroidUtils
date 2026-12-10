@@ -1,19 +1,14 @@
 package fr.coppernic.lib.utils.pm
 
 import android.Manifest
-import android.annotation.TargetApi
 import android.app.PendingIntent
-import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.IPackageDeleteObserver
-import android.content.pm.IPackageInstallObserver
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
-import android.os.Build
 import android.os.Bundle
 import fr.coppernic.lib.utils.install.BuildConfig
 import fr.coppernic.lib.utils.io.Closeables
@@ -23,8 +18,6 @@ import timber.log.Timber
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.lang.reflect.InvocationTargetException
-import java.lang.reflect.Method
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val EXTRA_PACKAGE_NAME = "android.content.pm.extra.PACKAGE_NAME"
@@ -32,21 +25,7 @@ private const val STATUS_FAILURE = 1
 
 class PackageManagerHelper constructor(private val context: Context) : Disposable {
 
-    private val installMethod: Method
-    private val uninstallMethod: Method
     private val registered = AtomicBoolean(false)
-
-    private val installObserver = object : IPackageInstallObserver.Stub() {
-        override fun packageInstalled(packageName: String, returnCode: Int) {
-            packageObserver.onPackageInstalled(packageName, returnCode)
-        }
-    }
-
-    private val deleteObserver = object : IPackageDeleteObserver.Stub() {
-        override fun packageDeleted(packageName: String, returnCode: Int) {
-            packageObserver.onPackageDeleted(packageName, returnCode)
-        }
-    }
 
     var packageObserver = object : PackageObserver {
         override fun onPackageDeleted(packageName: String, returnCode: Int) {
@@ -77,21 +56,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
         }
     }
 
-    init {
-        val types = arrayOf<Class<*>>(Uri::class.java,
-                IPackageInstallObserver::class.java,
-                Int::class.java,
-                String::class.java)
-        val uninstallTypes = arrayOf<Class<*>>(String::class.java,
-                IPackageDeleteObserver::class.java,
-                Int::class.java)
-
-        val pm = context.packageManager
-
-        installMethod = pm.javaClass.getMethod("installPackage", *types)
-        uninstallMethod = pm.javaClass.getMethod("deletePackage", *uninstallTypes)
-    }
-
     override fun isDisposed(): Boolean {
         return !registered.get()
     }
@@ -104,24 +68,16 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      * Uninstall package
      *
      * @param packageName Name of the package to uninstall
+     * @param flags Not used since Android 7, kept for compatibility
      * @throws PackageException
      */
+    @Suppress("UNUSED_PARAMETER")
     @Throws(PackageException::class)
     fun uninstallPackage(packageName: String, flags: Int = 0) {
         if (!AppHelper.isPackageInstalled(context, packageName)) {
             packageObserver.onPackageDeleted(packageName, DELETE_SUCCEEDED)
-        } else if (Build.VERSION.SDK_INT >= 24) {
-            uninstallPackageStage(packageName)
         } else {
-            if (isDeviceOwner(packageName)) {
-                Timber.e("Cannot delete $packageName. This app is the device owner.")
-                return
-            }
-            try {
-                uninstallMethod.invoke(context.packageManager, packageName, deleteObserver, flags)
-            } catch (e: Exception) {
-                throw PackageException(e)
-            }
+            uninstallPackageStage(packageName)
         }
     }
 
@@ -142,8 +98,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      *
      * @param apkFile File to the apk to install
      * @throws IllegalArgumentException
-     * @throws IllegalAccessException
-     * @throws InvocationTargetException
+     * @throws PackageException
      */
     @Throws(IllegalArgumentException::class, PackageException::class)
     fun installPackage(apkFile: File) {
@@ -159,19 +114,14 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      * Install an application
      *
      * @param packageUri Uri to the apk to install
+     * @param flags Not used since Android 7, kept for compatibility
+     * @param installerPackageName Not used since Android 7, kept for compatibility
      * @throws PackageException
      */
+    @Suppress("UNUSED_PARAMETER")
     @Throws(PackageException::class)
     fun installPackage(packageUri: Uri, flags: Int = INSTALL_REPLACE_EXISTING, installerPackageName: String? = null) {
-        if (Build.VERSION.SDK_INT >= 24) {
-            doPackageStage(packageUri)
-        } else {
-            try {
-                installMethod.invoke(context.packageManager, packageUri, installObserver, flags, installerPackageName)
-            } catch (e: Exception) {
-                throw PackageException(e)
-            }
-        }
+        doPackageStage(packageUri)
     }
 
     private fun register() {
@@ -197,7 +147,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      * Below function is copied mostly as-is from
      * https://android.googlesource.com/platform/packages/apps/PackageInstaller/+/06163dec5a23bb3f17f7e6279f6d46e1851b7d16
      */
-    @TargetApi(24)
     private fun doPackageStage(packageURI: Uri) {
         try {
             val inputStream = context.contentResolver.openInputStream(packageURI)
@@ -209,7 +158,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
         }
     }
 
-    @TargetApi(24)
     private fun doPackageStage(inputStream: InputStream) {
         register()
 
@@ -249,7 +197,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
     }
 
 
-    @TargetApi(24)
     private fun uninstallPackageStage(packageName: String) {
         register()
 
@@ -278,21 +225,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
                 context.packageName) == PackageManager.PERMISSION_GRANTED
 
         return hasInstallPermission && hasDeletePermission
-    }
-
-    /**
-     * Checks if an app is the current device owner.
-     *
-     * @param packageName to check
-     * @return true if it is the device owner app
-     */
-    private fun isDeviceOwner(packageName: String): Boolean {
-        if (Build.VERSION.SDK_INT < 18) {
-            return false
-        }
-
-        val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager?
-        return manager?.isDeviceOwnerApp(packageName) ?: false
     }
 
     private fun bundleToString(bundle: Bundle?): String {

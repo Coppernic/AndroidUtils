@@ -7,10 +7,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
-import android.os.Build
 import android.os.Looper
 import android.os.PowerManager
-import androidx.annotation.RequiresApi
 import fr.coppernic.lib.utils.BuildConfig
 import fr.coppernic.lib.utils.core.HashHelpers
 import fr.coppernic.lib.utils.io.BytesHelper
@@ -289,7 +287,6 @@ object AppHelper {
      * @param context Android context
      * @param intent  Intent to broadcast
      */
-    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
     @SuppressLint("MissingPermission")
     fun sendBroadcast(context: Context, intent: Intent) {
         if (isSharingSystemUid(context)) {
@@ -309,7 +306,6 @@ object AppHelper {
      * @param context Android context
      * @param intent  Intent to broadcast
      */
-    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
     @SuppressLint("MissingPermission")
     fun sendBroadcast(context: Context, intent: Intent, permission: String?) {
         if (isSharingSystemUid(context)) {

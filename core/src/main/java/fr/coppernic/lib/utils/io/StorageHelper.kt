@@ -1,7 +1,6 @@
 package fr.coppernic.lib.utils.io
 
 import android.content.Context
-import android.os.Build
 import android.os.Environment
 import androidx.core.content.ContextCompat
 import fr.coppernic.lib.utils.BuildConfig.DEBUG
@@ -28,20 +27,17 @@ object StorageHelper {
      * @return SDCard path
      */
     fun tryGettingSdExternalStorage(c: Context): File? {
-        // First we handle the case where we are on KitKat or superior
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT) {
-            val l = ContextCompat.getExternalCacheDirs(c)
-            for (f in l) {
-                if (f == null) {
-                    continue
-                }
-                val path = f.path
-                // SDCard path are formatted like /storage/ABCD-1234/...
-                if (!path.startsWith("/storage/emulated")) {
-                    val g = FileHelper.getShortestWritablePath(f)
-                    if (g != null) {
-                        return g
-                    }
+        val l = ContextCompat.getExternalCacheDirs(c)
+        for (f in l) {
+            if (f == null) {
+                continue
+            }
+            val path = f.path
+            // SDCard path are formatted like /storage/ABCD-1234/...
+            if (!path.startsWith("/storage/emulated")) {
+                val g = FileHelper.getShortestWritablePath(f)
+                if (g != null) {
+                    return g
                 }
             }
         }
@@ -173,11 +169,7 @@ object StorageHelper {
         mVold.add("/mnt/sdcard")
 
         try {
-            val scanner: Scanner = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.JELLY_BEAN_MR1) {
-                Scanner(File("/system/etc/vold.fstab"))
-            } else {
-                Scanner(File("/fstab.qcom"))
-            }
+            val scanner = Scanner(File("/fstab.qcom"))
 
             while (scanner.hasNext()) {
                 val line = scanner.nextLine()

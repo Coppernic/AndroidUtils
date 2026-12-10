@@ -16,10 +16,8 @@ package fr.coppernic.lib.utils.time;
  * the License.
  */
 
-import android.annotation.TargetApi;
 import android.content.ContentResolver;
 import android.content.Context;
-import android.os.Build;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.util.Log;
@@ -30,7 +28,6 @@ import fr.coppernic.lib.utils.net.SntpClient;
  * {@link TrustedTime} that connects with a remote NTP server as its trusted
  * time source.
  */
-@TargetApi(Build.VERSION_CODES.JELLY_BEAN_MR1)
 public final class NtpTrustedTime implements TrustedTime {
     /**
      * "pool.ntp.org"

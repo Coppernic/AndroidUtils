@@ -3,7 +3,6 @@ package fr.coppernic.lib.utils.io
 import android.content.ContentResolver
 import android.content.Context
 import android.net.Uri
-import android.os.Build
 
 
 fun Int.toResUri(context: Context): Uri {
@@ -13,11 +12,6 @@ fun Int.toResUri(context: Context): Uri {
             context.resources.getResourceEntryName(this))
 }
 
-@Suppress("DEPRECATION")
 fun Context.getMyColor(resId: Int): Int {
-    return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-        resources.getColor(resId, theme)
-    } else {
-        resources.getColor(resId)
-    }
+    return resources.getColor(resId, theme)
 }
