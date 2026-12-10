@@ -1,6 +1,7 @@
 package fr.coppernic.lib.utils.os
 
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import fr.coppernic.lib.utils.log.LogDefines
 import org.amshove.kluent.shouldBeTrue
@@ -10,6 +11,7 @@ import org.junit.AfterClass
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Test
+import java.security.MessageDigest
 import timber.log.Timber
 
 class AccessProtectionHelperAndroidTest {
@@ -46,9 +48,17 @@ class AccessProtectionHelperAndroidTest {
         assertThat(accessProtectionHelper.arePackagesAllowed(setOf("com.android.camera")), equalTo(false))
     }
 
-    // Signature of this test APK: the test no longer depends on the debug key of the machine that built it
+    // SHA-256 of this test APK's certificates, computed without AppHelper (which AccessProtectionHelper uses),
+    // from the platform's own GET_SIGNATURES: the test does not depend on the key of the machine that built it
     private val ownSignature: String
-        get() = AppHelper.getAppSignaturesSHA256(context).lowercase()
+        get() {
+            @Suppress("DEPRECATION")
+            val signatures = context.packageManager
+                .getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures.orEmpty()
+            val digest = MessageDigest.getInstance("SHA-256")
+            signatures.forEach { digest.update(it.toByteArray()) }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
 
     @Test
     fun allowed() {
