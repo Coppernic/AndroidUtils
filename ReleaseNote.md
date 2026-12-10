@@ -1,0 +1,32 @@
+# Release notes
+
+## Unreleased
+
+### Breaking changes
+
+- minSdk is now 29 (Android 10) for all libraries.
+- `ui`: resources are now in `fr.coppernic.lib.utils.ui.R` (was `fr.coppernic.lib.utils.R`, shared with `core`).
+- `rx`: `BaseServiceManager<T>` and the emitter helpers `success` / `next` now require a non-null type
+  (`T : Any`). RxJava never accepted null values.
+- Libraries are published by JitPack (`com.github.Coppernic.AndroidUtils:<module>:<tag>`).
+  JCenter / Bintray artifacts `fr.coppernic.lib.android-utils:*` are no longer published.
+
+- Treessence is no longer a dependency. `core` adds `fr.coppernic.lib.utils.debug.DebugInfo` for the method name and
+  thread information it provided. Apps that used Treessence through these libraries must add it themselves.
+- Timber 5.0.1 (was 4.7.1).
+
+### Behaviour changes
+
+When Android returns `null` where a value was expected, these methods now return their usual fallback value instead
+of throwing a `NullPointerException`:
+
+- `AppHelper.getPackageUid` returns `0`
+- `AppHelper.getAppVersionName` returns `""`
+- `AppHelper.getAppSignatures` returns an empty list
+- `PackageManagerHelper` reports an empty package name to `PackageObserver`
+
+### Build
+
+- Gradle 8.13, Android Gradle Plugin 8.13.2, Kotlin 2.0.21, JDK 17. Libraries keep Java 8 bytecode.
+- compileSdk 36; sample apps target SDK 36.
+- Dependency versions in `gradle/libs.versions.toml`, updated to current releases.
