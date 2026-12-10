@@ -9,6 +9,7 @@ import android.content.IntentFilter
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import fr.coppernic.lib.utils.install.BuildConfig
 import fr.coppernic.lib.utils.io.Closeables
@@ -129,7 +130,12 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
             val intentFilter = IntentFilter()
             intentFilter.addAction(BROADCAST_ACTION_INSTALL)
             intentFilter.addAction(BROADCAST_ACTION_UNINSTALL)
-            context.applicationContext.registerReceiver(broadcastReceiver, intentFilter)
+            // Status broadcasts come from our own PendingIntent: no other app needs to reach the receiver
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.applicationContext.registerReceiver(broadcastReceiver, intentFilter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                context.applicationContext.registerReceiver(broadcastReceiver, intentFilter)
+            }
             registered.set(true)
         }
     }
@@ -181,13 +187,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
                 Closeables.closeQuietly(inputStream)
                 Closeables.closeQuietly(out)
             }
-            // Create a PendingIntent and use it to generate the IntentSender
-            val broadcastIntent = Intent(BROADCAST_ACTION_INSTALL)
-            val pendingIntent = PendingIntent.getBroadcast(
-                    context,
-                    sessionId,
-                    broadcastIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT)
+            val pendingIntent = createStatusPendingIntent(context, BROADCAST_ACTION_INSTALL, sessionId)
             session.commit(pendingIntent.intentSender)
         } catch (e: IOException) {
             Timber.d(e, "Failure")
@@ -208,13 +208,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
          * this package's package name to be able to uninstall from here.
          */
         pm.setInstallerPackageName(packageName, context.packageName)
-        // Create a PendingIntent and use it to generate the IntentSender
-        val broadcastIntent = Intent(BROADCAST_ACTION_UNINSTALL)
-        val pendingIntent = PendingIntent.getBroadcast(
-                context, // context
-                0, // arbitary
-                broadcastIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT)
+        val pendingIntent = createStatusPendingIntent(context, BROADCAST_ACTION_UNINSTALL, 0)
         packageInstaller.uninstall(packageName, pendingIntent.intentSender)
     }
 
@@ -244,4 +238,19 @@ private enum class State {
     INSTALLING,
     UNINSTALLING,
     IDLE
+}
+
+/**
+ * PendingIntent that PackageInstaller fires with the result of an install or uninstall.
+ *
+ * It must be mutable because PackageInstaller adds the status extras to it, and explicit because Android 14
+ * refuses mutable PendingIntents with an implicit intent.
+ */
+internal fun createStatusPendingIntent(context: Context, action: String, requestCode: Int): PendingIntent {
+    val intent = Intent(action).setPackage(context.packageName)
+    return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
 }

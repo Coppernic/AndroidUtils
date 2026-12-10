@@ -15,6 +15,12 @@
   thread information it provided. Apps that used Treessence through these libraries must add it themselves.
 - Timber 5.0.1 (was 4.7.1).
 
+### Fixes
+
+- `PackageManagerHelper.installPackage` / `uninstallPackage` crashed in apps targeting Android 12+
+  (`PendingIntent` without mutability flag). The status `PendingIntent` is now mutable and explicit, and the receiver
+  is registered as not exported, as Android 14 requires. Checked on an Access-ER (Android 14).
+
 ### Behaviour changes
 
 When Android returns `null` where a value was expected, these methods now return their usual fallback value instead

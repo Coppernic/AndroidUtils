@@ -15,6 +15,13 @@ android {
         buildConfig true
     }
 
+    // Robolectric needs the merged resources
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
+    }
+
     buildTypes {
         release {
             minifyEnabled false
@@ -36,6 +43,8 @@ dependencies {
 
     testImplementation libs.junit
     testImplementation libs.awaitility
+    testImplementation libs.robolectric
+    testImplementation libs.androidx.test.core
 
     androidTestImplementation libs.androidx.test.ext.junit
     androidTestImplementation libs.awaitility
