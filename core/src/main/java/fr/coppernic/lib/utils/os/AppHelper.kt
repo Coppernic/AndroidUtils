@@ -123,7 +123,8 @@ object AppHelper {
     fun getAppVersionCode(context: Context, packageName: String = context.packageName): Int {
         if (packageName.trim().isEmpty()) return -1
         return try {
-            context.packageManager.getPackageInfo(packageName, 0).versionCode
+            // Lower 32 bits: same value as the deprecated versionCode field
+            context.packageManager.getPackageInfo(packageName, 0).longVersionCode.toInt()
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             -1
@@ -142,7 +143,9 @@ object AppHelper {
         if (packageName.trim().isEmpty()) return emptyList()
         return try {
             val pm = context.packageManager
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures?.toList().orEmpty()
+            // apkContentsSigners holds the same certificates as the deprecated GET_SIGNATURES
+            pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                .signingInfo?.apkContentsSigners?.toList().orEmpty()
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             emptyList()

@@ -30,6 +30,10 @@ of throwing a `NullPointerException`:
 - `AppHelper.getAppVersionName` returns `""`
 - `AppHelper.getAppSignatures` returns an empty list
 - `PackageManagerHelper` reports an empty package name to `PackageObserver`
+- Deprecated Android APIs replaced: `AppHelper.getAppSignatures` (`GET_SIGNING_CERTIFICATES`, same certificates, checked
+  on device), `AppHelper.getAppVersionCode` (`longVersionCode`, same value), `NetHelper.isConnected` (default network
+  capabilities), `ResultParcelable` (typed `readSerializable` on Android 13+). A parcel without a `RESULT` now throws
+  `IllegalArgumentException` instead of `NullPointerException`.
 - Code paths for Android versions below 10 are removed. On `install`, `PackageManagerHelper` no longer looks up the
   hidden `PackageManager.installPackage` / `deletePackage` methods in its constructor; the `flags` and
   `installerPackageName` parameters were already ignored since Android 7 and still are.

@@ -59,7 +59,7 @@ class AccessProtectionHelper constructor(val context: Context, val whiteList: Ma
     fun arePackagesAllowed(packageNames: Set<String>): Boolean {
         // 1. Get a list of signature for all package names
         return packageNames.map {
-            AppHelper.getAppSignaturesSHA256(context, it).toLowerCase(Locale.US)
+            AppHelper.getAppSignaturesSHA256(context, it).lowercase(Locale.US)
         }.toSet().any() { remoteSignature ->
             // 2. For each signature, check access validity
             isPackageAllowed(remoteSignature, packageNames)
