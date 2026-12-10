@@ -6,7 +6,7 @@ import androidx.appcompat.app.AppCompatActivity
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
-import fr.bipi.tressence.common.utils.Info
+import fr.coppernic.lib.utils.debug.DebugInfo
 import fr.coppernic.lib.utils.debug.SimpleProfiler
 import fr.coppernic.lib.utils.io.FileHelper
 import fr.coppernic.lib.utils.pm.Constants
@@ -36,7 +36,7 @@ class MainActivity : AppCompatActivity() {
         packageManagerHelper = PackageManagerHelper(this)
         packageManagerHelper.packageObserver = object : PackageObserver {
             override fun onPackageDeleted(packageName: String, returnCode: Int) {
-                val m = "${Info.getMethodName()} : $packageName, ${Constants.codeToString(returnCode)}"
+                val m = "${DebugInfo.getMethodName()} : $packageName, ${Constants.codeToString(returnCode)}"
                 Timber.v(m)
                 runOnUiThread {
                     Toast.makeText(this@MainActivity, m, Toast.LENGTH_SHORT).show()
@@ -44,7 +44,7 @@ class MainActivity : AppCompatActivity() {
             }
 
             override fun onPackageInstalled(packageName: String, returnCode: Int) {
-                val m = "${Info.getMethodName()} : $packageName, ${Constants.codeToString(returnCode)}"
+                val m = "${DebugInfo.getMethodName()} : $packageName, ${Constants.codeToString(returnCode)}"
                 Timber.v(m)
                 runOnUiThread {
                     Toast.makeText(this@MainActivity, m, Toast.LENGTH_SHORT).show()
@@ -84,7 +84,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun copyApk() {
-        SimpleProfiler.begin(BuildConfig.DEBUG, Info.getMethodName())
+        SimpleProfiler.begin(BuildConfig.DEBUG, DebugInfo.getMethodName())
         val dir = getDir()
         if (dir.exists()) {
             val one = dir.resolve("one.apk")
@@ -101,7 +101,7 @@ class MainActivity : AppCompatActivity() {
                 FileHelper.saveFile(three, assets.open("three.apk"))
             }
         }
-        SimpleProfiler.end(BuildConfig.DEBUG, Info.getMethodName())
+        SimpleProfiler.end(BuildConfig.DEBUG, DebugInfo.getMethodName())
     }
 
     private fun getDir(): File {

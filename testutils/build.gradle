@@ -48,7 +48,6 @@ dependencies {
     testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-core:1.4.1'
 
     testImplementation 'com.jakewharton.timber:timber:4.7.1'
-    testImplementation 'fr.bipi.treessence:treessence:0.3.0'
 
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     //noinspection GradleDependency
