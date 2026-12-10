@@ -8,7 +8,6 @@ import android.view.View
 import android.widget.NumberPicker
 import androidx.preference.DialogPreference
 import androidx.preference.PreferenceDialogFragmentCompat
-import fr.coppernic.lib.utils.R
 import timber.log.Timber
 
 const val MAX_EXTERNAL_VALUE = "maxValue"

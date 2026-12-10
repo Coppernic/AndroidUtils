@@ -6,6 +6,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.SQLException
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import fr.coppernic.lib.utils.BuildConfig.DEBUG
 import fr.coppernic.lib.utils.io.BytesHelper
@@ -169,7 +170,7 @@ object NetHelper {
                 val addresses = Collections.list(intf.inetAddresses)
                 for (addr in addresses) {
                     if (!addr.isLoopbackAddress) {
-                        val sAddr = addr.hostAddress.toUpperCase(Locale.US)
+                        val sAddr = addr.hostAddress.orEmpty().uppercase(Locale.US)
                         if (useIPv4) {
                             if (addr is Inet4Address) {
                                 return sAddr
@@ -395,8 +396,9 @@ object NetHelper {
     fun isConnected(ctx: Context): Boolean {
         val cm = ctx.getSystemService(
                 Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        val netInfo = cm.activeNetworkInfo
-        return netInfo != null && netInfo.isConnected
+        // NetworkInfo.isConnected was false for a suspended network: keep that behaviour
+        return cm.getNetworkCapabilities(cm.activeNetwork)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED) == true
     }
 
     /**
@@ -405,6 +407,8 @@ object NetHelper {
      * @param ctx Android context
      * @return true if a wifi connectivity exists
      */
+    // Kept on NetworkInfo: NetworkCapabilities only describe the default network, this checks any wifi network
+    @Suppress("DEPRECATION")
     fun isWifiConnected(ctx: Context): Boolean {
         val cm = ctx.getSystemService(
                 Context.CONNECTIVITY_SERVICE) as ConnectivityManager
@@ -418,6 +422,8 @@ object NetHelper {
      * @param ctx Android context
      * @return true if a ethernet connectivity exists
      */
+    // Kept on NetworkInfo: NetworkCapabilities only describe the default network, this checks any ethernet network
+    @Suppress("DEPRECATION")
     fun isEthernetConnected(ctx: Context): Boolean {
         val cm = ctx.getSystemService(
                 Context.CONNECTIVITY_SERVICE) as ConnectivityManager

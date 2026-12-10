@@ -3,7 +3,6 @@ package fr.coppernic.lib.utils.constant;
 import android.Manifest;
 import android.Manifest.permission;
 import android.annotation.SuppressLint;
-import android.os.Build;
 import androidx.annotation.StringDef;
 
 import java.lang.annotation.Retention;
@@ -83,11 +82,7 @@ public final class PermissionConstants {
             case MICROPHONE:
                 return GROUP_MICROPHONE;
             case PHONE:
-                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
-                    return GROUP_PHONE_BELOW_O;
-                } else {
-                    return GROUP_PHONE;
-                }
+                return GROUP_PHONE;
             case SENSORS:
                 return GROUP_SENSORS;
             case SMS:

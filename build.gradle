@@ -1,30 +1,68 @@
 buildscript {
-    ext.kotlin_version = '1.4.31'
-
     repositories {
         gradlePluginPortal()
         google()
-        jcenter()
         mavenCentral()
+        // Old JFrog build-info artifacts needed by android-config
+        maven { url "https://releases.jfrog.io/artifactory/oss-releases/" }
     }
+
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.2'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.noveogroup.android:check:1.2.5'
-        classpath "org.jetbrains.dokka:dokka-android-gradle-plugin:0.9.18"
-        classpath "gradle.plugin.coppernic:android-config:0.5.3"
+        // Coppernic android plugin (fr.coppernic.extensions / fr.coppernic.android), used by sample apps
+        classpath libs.coppernic.android.config
+        classpath libs.java.ordered.properties
     }
 }
 
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-task clean(type: Delete) {
-    delete rootProject.buildDir
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.coppernic.versioning) apply false
 }
 
 allprojects {
     repositories {
         google()
-        jcenter()
         mavenCentral()
+        maven { url "https://jitpack.io" }
     }
+}
+
+// Shared Android settings, applied once the Android plugin of each module is loaded
+subprojects {
+    plugins.withType(com.android.build.gradle.BasePlugin).configureEach {
+        android {
+            compileSdk 36
+
+            defaultConfig {
+                minSdk 29
+                if (project.plugins.hasPlugin('com.android.application')) {
+                    targetSdk 36
+                }
+            }
+
+            // Kept at 1.8 so that apps still compiling with Java 8 can inline our Kotlin code
+            compileOptions {
+                sourceCompatibility JavaVersion.VERSION_1_8
+                targetCompatibility JavaVersion.VERSION_1_8
+            }
+        }
+    }
+    // JUnit 4 still pulls hamcrest-core 1.3, which duplicates the classes of hamcrest 2+
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute module('org.hamcrest:hamcrest-core') using module("org.hamcrest:hamcrest:${libs.versions.hamcrest.get()}")
+            substitute module('org.hamcrest:hamcrest-library') using module("org.hamcrest:hamcrest:${libs.versions.hamcrest.get()}")
+        }
+    }
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+        }
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
 }

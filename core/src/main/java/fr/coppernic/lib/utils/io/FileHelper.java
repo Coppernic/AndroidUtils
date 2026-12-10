@@ -725,7 +725,7 @@ public final class FileHelper {
         String scheme = uri.getScheme() == null ? "" : uri.getScheme();
         if (scheme.equals("file")) {
             path = uri.getPath() == null ? "" : uri.getPath();
-        } else if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.KITKAT) {
+        } else {
             if (isDownloadsDocument(uri)) {
                 String id = DocumentsContract.getDocumentId(uri);
                 if (id.matches("[0-9]+")) {

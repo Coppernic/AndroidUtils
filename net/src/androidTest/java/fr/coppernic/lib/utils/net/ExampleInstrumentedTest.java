@@ -2,7 +2,7 @@ package fr.coppernic.lib.utils.net;
 
 import android.content.Context;
 import android.content.Intent;
-import android.support.test.InstrumentationRegistry;
+import androidx.test.platform.app.InstrumentationRegistry;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 
 import org.junit.Test;
@@ -20,10 +20,14 @@ public class ExampleInstrumentedTest {
     @Test
     public void useAppContext() {
         // Context of the app under test.
-        Context appContext = InstrumentationRegistry.getTargetContext();
+        Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
         assertEquals("fr.coppernic.lib.utils.net.test", appContext.getPackageName());
 
-        appContext.startActivity(new Intent("android.settings.ETHERNET_SETTINGS"));
+        // Not every terminal has an ethernet settings screen (Access-ER has none)
+        Intent intent = new Intent("android.settings.ETHERNET_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (intent.resolveActivity(appContext.getPackageManager()) != null) {
+            appContext.startActivity(intent);
+        }
     }
 }

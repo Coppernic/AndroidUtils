@@ -1,7 +1,5 @@
 package fr.coppernic.lib.utils.pm
 
-import android.content.pm.IPackageDeleteObserver
-import android.content.pm.IPackageInstallObserver
 
 /**
  * Installation return code: this is passed to the

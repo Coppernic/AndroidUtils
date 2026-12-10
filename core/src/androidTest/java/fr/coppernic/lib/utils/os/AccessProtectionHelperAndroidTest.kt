@@ -1,6 +1,7 @@
 package fr.coppernic.lib.utils.os
 
 import android.content.Context
+import android.content.pm.PackageManager
 import androidx.test.core.app.ApplicationProvider
 import fr.coppernic.lib.utils.log.LogDefines
 import org.amshove.kluent.shouldBeTrue
@@ -10,6 +11,7 @@ import org.junit.AfterClass
 import org.junit.Before
 import org.junit.BeforeClass
 import org.junit.Test
+import java.security.MessageDigest
 import timber.log.Timber
 
 class AccessProtectionHelperAndroidTest {
@@ -46,12 +48,22 @@ class AccessProtectionHelperAndroidTest {
         assertThat(accessProtectionHelper.arePackagesAllowed(setOf("com.android.camera")), equalTo(false))
     }
 
-    //748D82E5C019B361C7AD2C6F6AB8587602062EF4F5D444E3A2E44F2D8DCBFAC5
-    //E6D539D9E495619B32D32C7CFFB1FEAE1EFA86726CE6F23668E4FB6D1D80F122
+    // SHA-256 of this test APK's certificates, computed without AppHelper (which AccessProtectionHelper uses),
+    // from the platform's own GET_SIGNATURES: the test does not depend on the key of the machine that built it
+    private val ownSignature: String
+        get() {
+            @Suppress("DEPRECATION")
+            val signatures = context.packageManager
+                .getPackageInfo(context.packageName, PackageManager.GET_SIGNATURES).signatures.orEmpty()
+            val digest = MessageDigest.getInstance("SHA-256")
+            signatures.forEach { digest.update(it.toByteArray()) }
+            return digest.digest().joinToString("") { "%02x".format(it) }
+        }
+
     @Test
     fun allowed() {
         accessProtectionHelper = AccessProtectionHelper(context,
-                mapOf("E6D539D9E495619B32D32C7CFFB1FEAE1EFA86726CE6F23668E4FB6D1D80F122".toLowerCase() to setOf("fr.coppernic.lib.utils.test".toRegex()))
+                mapOf(ownSignature to setOf("fr.coppernic.lib.utils.test".toRegex()))
         )
 
         accessProtectionHelper.arePackagesAllowed(setOf(context.packageName)).shouldBeTrue()
@@ -61,12 +73,12 @@ class AccessProtectionHelperAndroidTest {
     fun allowedSeveral() {
         accessProtectionHelper = AccessProtectionHelper(context,
                 mapOf(
-                        "E6D539D9E495619B32D32C7CFFB1FEAE1EFA86726CE6F23668E4FB6D1D80F122".toLowerCase()
+                        ownSignature
                                 to setOf(
                                 "or.example.com".toRegex(),
                                 "prout.com".toRegex(),
                                 "fr.coppernic.lib.utils.test".toRegex()),
-                        "748D82E5C019B361C7AD2C6F6AB8587602062EF4F5D444E3A2E44F2D8DCBFAC5"
+                        "748d82e5c019b361c7ad2c6f6ab8587602062ef4f5d444e3a2e44f2d8dcbfac5"
                                 to setOf("fr.coppernic.lib.utils.test".toRegex())
                 )
         )

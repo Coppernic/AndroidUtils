@@ -16,7 +16,7 @@ import java.io.Closeable
 import java.lang.ref.WeakReference
 import java.util.*
 
-abstract class BaseServiceManager<T> {
+abstract class BaseServiceManager<T : Any> {
     companion object {
         var counter = 0
     }

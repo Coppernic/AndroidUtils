@@ -1,0 +1,5 @@
+jdk:
+  - openjdk17
+install:
+  # Library modules only: sample apps are not published
+  - ./gradlew :core:publishToMavenLocal :install:publishToMavenLocal :net:publishToMavenLocal :rx:publishToMavenLocal :ui:publishToMavenLocal
