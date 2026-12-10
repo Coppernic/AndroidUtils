@@ -6,14 +6,9 @@ apply plugin: 'com.android.library'
 apply plugin: 'kotlin-android'
 
 android {
-    compileSdkVersion 29
+    namespace 'fr.coppernic.lib.utils.ui'
 
     defaultConfig {
-        minSdkVersion 18
-        targetSdkVersion 29
-        versionCode versioning.info.versionCode
-        versionName versioning.info.display
-
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'consumer-rules.pro'
     }

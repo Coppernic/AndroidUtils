@@ -60,7 +60,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
         override fun onReceive(context: Context, intent: Intent) {
             val action = intent.action ?: ""
             val returnCode = intent.getIntExtra(EXTRA_LEGACY_STATUS, STATUS_FAILURE)
-            val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME)
+            val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME) ?: ""
 
             if (BuildConfig.DEBUG) {
                 Timber.v("package $packageName, code $returnCode")

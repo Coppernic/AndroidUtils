@@ -37,7 +37,8 @@ object AppHelper {
         val pm = context.packageManager
         try {
             val pi = pm.getPackageInfo(packageName, PackageManager.GET_GIDS)
-            ret = pi.applicationInfo.uid
+            // Same fallback as an unknown package: 0
+            ret = pi.applicationInfo?.uid ?: 0
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }
@@ -107,7 +108,7 @@ object AppHelper {
     fun getAppVersionName(context: Context, packageName: String = context.packageName): String {
         if (packageName.trim().isEmpty()) return ""
         return try {
-            context.packageManager.getPackageInfo(packageName, 0).versionName
+            context.packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             ""
@@ -143,7 +144,7 @@ object AppHelper {
         if (packageName.trim().isEmpty()) return emptyList()
         return try {
             val pm = context.packageManager
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures.toList()
+            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures?.toList().orEmpty()
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             emptyList()

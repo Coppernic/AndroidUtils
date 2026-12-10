@@ -13,12 +13,10 @@ copper {
 apply plugin: 'fr.coppernic.android'
 
 android {
-    compileSdkVersion 28
+    namespace 'fr.coppernic.app.test.install'
 
     defaultConfig {
         applicationId "fr.coppernic.app.test.install"
-        minSdkVersion 18
-        targetSdkVersion 28
         versionCode 1
         versionName "1.0"
 
@@ -33,7 +31,7 @@ android {
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 

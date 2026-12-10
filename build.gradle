@@ -1,38 +1,57 @@
 buildscript {
-    ext.kotlin_version = '1.4.31'
+    ext.kotlin_version = '2.0.21'
 
     repositories {
         gradlePluginPortal()
         google()
-        jcenter()
         mavenCentral()
-        // Needed by old JFrog build-info dependencies
-        maven {
-            url "https://releases.jfrog.io/artifactory/oss-releases/"
-        }
+        // Old JFrog build-info artifacts needed by android-config
+        maven { url "https://releases.jfrog.io/artifactory/oss-releases/" }
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:4.1.2'
+        classpath 'com.android.tools.build:gradle:8.13.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.noveogroup.android:check:1.2.4'
-        classpath "org.jetbrains.dokka:dokka-android-gradle-plugin:0.9.18"
-        classpath "gradle.plugin.coppernic:android-config:0.5.3"
+        classpath "gradle.plugin.coppernic:android-config:0.6.0"
         classpath 'nu.studer:java-ordered-properties:1.0.4'
-
     }
-}
-
-// Top-level build file where you can add configuration options common to all sub-projects/modules.
-task clean(type: Delete) {
-    delete rootProject.buildDir
 }
 
 allprojects {
     repositories {
         google()
-        jcenter()
         mavenCentral()
         maven { url "https://jitpack.io" }
     }
+}
+
+// Shared Android settings, applied once the Android plugin of each module is loaded
+subprojects {
+    plugins.withType(com.android.build.gradle.BasePlugin).configureEach {
+        android {
+            compileSdk 36
+
+            defaultConfig {
+                minSdk 29
+                if (project.plugins.hasPlugin('com.android.application')) {
+                    targetSdk 36
+                }
+            }
+
+            // Kept at 1.8 so that apps still compiling with Java 8 can inline our Kotlin code
+            compileOptions {
+                sourceCompatibility JavaVersion.VERSION_1_8
+                targetCompatibility JavaVersion.VERSION_1_8
+            }
+        }
+    }
+    tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
+        compilerOptions {
+            jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
+        }
+    }
+}
+
+tasks.register('clean', Delete) {
+    delete rootProject.layout.buildDirectory
 }
