@@ -18,7 +18,8 @@ afterEvaluate {
 
                 groupId GROUP
                 artifactId project.name
-                version project.versioning.info.display
+                // JitPack builds a tag: VERSION is that tag, so POM dependencies between modules match it
+                version System.getenv('VERSION') ?: project.versioning.info.display
 
                 pom {
                     name = "${rootProject.name}-${project.name}"

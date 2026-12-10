@@ -10,6 +10,9 @@
   (`T : Any`). RxJava never accepted null values.
 - Libraries are published by JitPack (`com.github.Coppernic.AndroidUtils:<module>:<tag>`).
   JCenter / Bintray artifacts `fr.coppernic.lib.android-utils:*` are no longer published.
+- Libraries are compiled with Kotlin 2.0: Kotlin apps need Kotlin 1.9 or later to compile against them.
+- Dependencies that are part of the public API are now published with the `compile` scope: `install` exposes
+  `core`, `core` and `rx` expose `slf4j-api`, `rx` exposes RxJava 2.
 
 - Treessence is no longer a dependency. `core` adds `fr.coppernic.lib.utils.debug.DebugInfo` for the method name and
   thread information it provided. Apps that used Treessence through these libraries must add it themselves.

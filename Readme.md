@@ -18,6 +18,7 @@ This lib provides all necessary classes to install app on Android. Application u
 
 - Android 10 (API 29) or later
 - Java 8 bytecode: apps compiling with Java 8 or later can use the libraries
+- Kotlin apps: Kotlin 1.9 or later (the libraries are compiled with Kotlin 2.0)
 
 ## Download
 

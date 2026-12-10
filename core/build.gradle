@@ -53,7 +53,8 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
     // Timber
-    implementation libs.slf4j.api
+    // LogDefines.LOG is an slf4j Logger
+    api libs.slf4j.api
     implementation libs.timber
 
     testImplementation libs.junit

@@ -51,10 +51,12 @@ dependencies {
     implementation fileTree(dir: "libs", include: ["*.jar"])
 
     // Logging
-    implementation libs.slf4j.api
+    // LogDefines.LOG is an slf4j Logger
+    api libs.slf4j.api
 
     // RxJava
-    implementation libs.rxjava
+    // RxJava types are part of the public API
+    api libs.rxjava
     implementation libs.rxandroid
 
     testImplementation libs.junit

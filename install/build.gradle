@@ -36,7 +36,8 @@ dependencies {
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
 
-    implementation project(':core')
+    // PackageManagerHelper implements core's Disposable: apps need core at compile time
+    api project(':core')
 
     // Timber
     implementation libs.timber
