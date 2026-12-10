@@ -1,4 +1,10 @@
-image: runmymind/docker-android-sdk:ubuntu-standalone
+image: eclipse-temurin:17
+
+variables:
+  ANDROID_COMPILE_SDK: "36"
+  ANDROID_SDK_TOOLS: "13114758"
+  # The versioning plugin computes the version from git history and tags
+  GIT_DEPTH: 0
 
 cache:
   paths:
@@ -6,39 +12,41 @@ cache:
     - .gradle/caches
 
 before_script:
+  - apt-get --quiet update --yes
+  - apt-get --quiet install --yes wget unzip git openssh-client
   ##
-  ## Install ssh-agent if not already installed, it is required by Docker.
-  ## (change apt-get to yum if you use an RPM-based image)
-  ##
-  - 'which ssh-agent || ( apt-get update -y && apt-get install openssh-client -y )'
-  ##
-  ## Run ssh-agent (inside the build environment)
+  ## SSH key: lets the Coppernic android plugin fetch signing keys, when the CI provides SSH_PRIVATE_KEY
   ##
   - eval $(ssh-agent -s)
-  ##
-  ## Add the SSH key stored in SSH_PRIVATE_KEY variable to the agent store
-  ## We're using tr to fix line endings which makes ed25519 keys work
-  ## without extra base64 encoding.
-  ## https://gitlab.com/gitlab-examples/ssh-private-key/issues/1#note_48526556
-  ##
-  - echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null
-  ##
-  ## Create the SSH directory and give it the right permissions
-  ##
+  - if [ -n "$SSH_PRIVATE_KEY" ]; then echo "$SSH_PRIVATE_KEY" | tr -d '\r' | ssh-add - > /dev/null; fi
   - mkdir -p ~/.ssh
   - chmod 700 ~/.ssh
   - echo -e "Host gitlab.coppernic.local\nStrictHostKeyChecking no\nUserKnownHostsFile=/dev/null\n\nHost gitlab-01.coppernic.local\nStrictHostKeyChecking no\nUserKnownHostsFile=/dev/null\n\nHost gitlab.coppernic.fr\nStrictHostKeyChecking no\nUserKnownHostsFile=/dev/null\n\n" > ~/.ssh/config
+  ##
+  ## Android SDK
+  ##
+  - wget --quiet --output-document=android-sdk.zip https://dl.google.com/android/repository/commandlinetools-linux-${ANDROID_SDK_TOOLS}_latest.zip
+  - mkdir android-sdk-linux
+  - unzip -q -d android-sdk-linux/cmdline-tools android-sdk.zip
+  - mv android-sdk-linux/cmdline-tools/cmdline-tools android-sdk-linux/cmdline-tools/latest
+  - export ANDROID_HOME=$PWD/android-sdk-linux
+  - export PATH=$PATH:$ANDROID_HOME/platform-tools/
+  # temporarily disable checking for EPIPE error and use yes to accept all licenses
+  - set +o pipefail
+  - yes | android-sdk-linux/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null
+  - set -o pipefail
+  - android-sdk-linux/cmdline-tools/latest/bin/sdkmanager "platforms;android-${ANDROID_COMPILE_SDK}" "platform-tools" > /dev/null
+  - chmod +x ./gradlew
   # Try to put the code on a specific tag
   - if [ ! -z "$CI_COMMIT_TAG" ]; then git checkout "${CI_COMMIT_TAG}"; fi
-
 
 build:
   stage: build
   script:
-    - ./gradlew -g .gradle build
+    - ./gradlew -g .gradle assembleDebug assembleDebugAndroidTest testDebugUnitTest
   artifacts:
+    when: always
     paths:
-      - app/build/outputs/
-      - app/build/reports/
+      - "*/build/reports/"
     reports:
-      junit: app/build/test-results/**/*.xml
+      junit: "*/build/test-results/testDebugUnitTest/*.xml"
