@@ -23,7 +23,7 @@ android {
 
     defaultConfig {
         applicationId "fr.coppernic.app.sample.install"
-        minSdkVersion 17
+        minSdkVersion 18
         targetSdkVersion 28
         versionCode versioning.info.versionCode
         versionName versioning.info.display

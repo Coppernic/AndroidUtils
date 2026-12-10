@@ -1,3 +1,18 @@
+buildscript {
+    repositories {
+        gradlePluginPortal()
+        mavenCentral()
+
+        maven {
+            url "https://groovy.jfrog.io/artifactory/libs-release/"
+        }
+    }
+
+    dependencies {
+        classpath 'com.jfrog.bintray.gradle:gradle-bintray-plugin:1.8.4'
+    }
+}
+
 plugins {
     id "fr.coppernic.versioning" version "3.1.2"
     id "com.jfrog.bintray" version "1.8.4"
@@ -15,7 +30,7 @@ android {
     compileSdkVersion 28
 
     defaultConfig {
-        minSdkVersion 17
+        minSdkVersion 18
         targetSdkVersion 28
         versionCode versioning.info.versionCode
         versionName versioning.info.display
@@ -82,7 +97,7 @@ dependencies {
     androidTestImplementation 'androidx.test.ext:junit:1.1.2'
     //noinspection GradleDependency 4.0.x is conflicting with hamcrest and needs java 8
     androidTestImplementation "org.awaitility:awaitility:3.0.0"
-    androidTestImplementation 'org.amshove.kluent:kluent-android:1.63'
+    androidTestImplementation 'org.amshove.kluent:kluent-android:1.65'
 
     // Timber
     androidTestImplementation ('com.jakewharton.timber:timber:4.7.1') {

@@ -6,13 +6,20 @@ buildscript {
         google()
         jcenter()
         mavenCentral()
+        // Needed by old JFrog build-info dependencies
+        maven {
+            url "https://releases.jfrog.io/artifactory/oss-releases/"
+        }
     }
+
     dependencies {
         classpath 'com.android.tools.build:gradle:4.1.2'
         classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath 'com.noveogroup.android:check:1.2.5'
+        classpath 'com.noveogroup.android:check:1.2.4'
         classpath "org.jetbrains.dokka:dokka-android-gradle-plugin:0.9.18"
         classpath "gradle.plugin.coppernic:android-config:0.5.3"
+        classpath 'nu.studer:java-ordered-properties:1.0.4'
+
     }
 }
 
@@ -26,5 +33,6 @@ allprojects {
         google()
         jcenter()
         mavenCentral()
+        maven { url "https://jitpack.io" }
     }
 }
