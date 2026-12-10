@@ -142,10 +142,14 @@ object AppHelper {
     fun getAppSignatures(context: Context, packageName: String = context.packageName): List<Signature> {
         if (packageName.trim().isEmpty()) return emptyList()
         return try {
-            val pm = context.packageManager
-            // apkContentsSigners holds the same certificates as the deprecated GET_SIGNATURES
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
-                .signingInfo?.apkContentsSigners?.toList().orEmpty()
+            val signingInfo = context.packageManager
+                .getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                .signingInfo ?: return emptyList()
+            legacySignatures(
+                signingInfo.hasMultipleSigners(),
+                signingInfo.apkContentsSigners,
+                signingInfo.signingCertificateHistory
+            )
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             emptyList()
@@ -318,4 +322,21 @@ object AppHelper {
             context.sendBroadcast(intent, permission)
         }
     }
+}
+
+/**
+ * Selects the certificates the deprecated `GET_SIGNATURES` flag returned, so that hashes stay
+ * the same: all signers for a multi-signer APK, otherwise the oldest certificate of the
+ * rotation lineage (the current one when the key was never rotated).
+ *
+ * @param history signing certificate history, oldest first
+ */
+internal fun legacySignatures(
+    hasMultipleSigners: Boolean,
+    contentsSigners: Array<Signature>?,
+    history: Array<Signature>?
+): List<Signature> = if (hasMultipleSigners) {
+    contentsSigners?.toList().orEmpty()
+} else {
+    listOfNotNull(history?.firstOrNull())
 }

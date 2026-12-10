@@ -6,6 +6,7 @@ import android.content.Context
 import android.database.Cursor
 import android.database.SQLException
 import android.net.ConnectivityManager
+import android.net.NetworkCapabilities
 import android.net.Uri
 import fr.coppernic.lib.utils.BuildConfig.DEBUG
 import fr.coppernic.lib.utils.io.BytesHelper
@@ -395,8 +396,9 @@ object NetHelper {
     fun isConnected(ctx: Context): Boolean {
         val cm = ctx.getSystemService(
                 Context.CONNECTIVITY_SERVICE) as ConnectivityManager
-        // The active network is the connected default network, if any
-        return cm.getNetworkCapabilities(cm.activeNetwork) != null
+        // NetworkInfo.isConnected was false for a suspended network: keep that behaviour
+        return cm.getNetworkCapabilities(cm.activeNetwork)
+            ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_SUSPENDED) == true
     }
 
     /**

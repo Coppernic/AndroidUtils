@@ -355,7 +355,8 @@ class ResultParcelable(val result: RESULT) : Parcelable {
 }
 
 private fun readResult(parcel: Parcel): RESULT {
-    val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+    // The typed readSerializable is broken on API 33 (androidx ParcelCompat also waits for 34)
+    val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
         parcel.readSerializable(RESULT::class.java.classLoader, RESULT::class.java)
     } else {
         @Suppress("DEPRECATION")

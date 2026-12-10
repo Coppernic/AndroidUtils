@@ -27,6 +27,13 @@ class ResultParcelableTest : RobolectricTest() {
         assertRoundTrip(RESULT.OK)
     }
 
+    // Android 14+ read the parcel with the typed readSerializable()
+    @Config(sdk = [34])
+    @Test
+    fun `should read result back when parcel is read on Android 14`() {
+        assertRoundTrip(RESULT.OK)
+    }
+
     private fun assertRoundTrip(resultOut: RESULT) {
         val cpcResultOut = ResultParcelable(resultOut)
 
