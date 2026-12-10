@@ -2,7 +2,7 @@ package fr.coppernic.app.test.install
 
 import android.annotation.SuppressLint
 import android.os.Bundle
-import android.support.v7.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatActivity
 import fr.coppernic.app.test.install.databinding.ActivityMainBinding
 
 class MainActivity : AppCompatActivity() {

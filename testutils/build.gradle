@@ -26,16 +26,13 @@ dependencies {
     compileOnly libs.material
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation libs.kotlin.stdlib.jdk8
     implementation libs.kotlinx.coroutines.core
 
     compileOnly libs.junit
-    //noinspection GradleDependency
     compileOnly libs.awaitility
 
     testImplementation libs.junit
-    testImplementation libs.hamcrest.all
-    //noinspection GradleDependency
+    testImplementation libs.hamcrest
     testImplementation libs.awaitility
     testImplementation libs.mockito.core
     testImplementation libs.robolectric
@@ -44,6 +41,5 @@ dependencies {
     testImplementation libs.timber
 
     androidTestImplementation libs.androidx.test.ext.junit
-    //noinspection GradleDependency
     androidTestImplementation libs.awaitility
 }

@@ -26,7 +26,6 @@ dependencies {
     compileOnly libs.material
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation libs.kotlin.stdlib.jdk8
 
     implementation project(':core')
     implementation libs.commons.lang3
@@ -35,8 +34,7 @@ dependencies {
     implementation libs.timber
 
     testImplementation libs.junit
-    testImplementation libs.hamcrest.all
-    //noinspection GradleDependency
+    testImplementation libs.hamcrest
     testImplementation libs.awaitility
     testImplementation libs.mockito.core
     testImplementation libs.robolectric
@@ -49,12 +47,8 @@ dependencies {
     androidTestImplementation 'io.reactivex.rxjava2:rxandroid:2.1.1'*/
 
     androidTestImplementation libs.androidx.test.ext.junit
-    //noinspection GradleDependency
     androidTestImplementation libs.awaitility
-    androidTestImplementation(libs.barista) {
-        exclude group: 'com.android.support'
-        exclude group: 'org.jetbrains.kotlin' // Only if you already use Kotlin in your project
-    }
+    androidTestImplementation(libs.barista)
 }
 
 apply from: rootProject.file('gradle/gradle-publish.gradle')

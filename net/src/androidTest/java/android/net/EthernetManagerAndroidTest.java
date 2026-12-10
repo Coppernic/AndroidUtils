@@ -37,7 +37,7 @@ public class EthernetManagerAndroidTest {
 
     @UiThreadTest
     @Test
-    public void test() {
+    public void test() throws Exception {
         //printClassInfo(ethernetManager);
 
         IpConfiguration ipConfig = ethernetManager.getConfiguration();
@@ -52,10 +52,11 @@ public class EthernetManagerAndroidTest {
         Log.d(TAG, String.valueOf(delegate.getIpAssignment()));
         Log.d(TAG, String.valueOf(delegate.getProxySettings()));
 
-        delegate.setIpAssignment(IpConfiguration.IpAssignment.STATIC);
+        // IpConfiguration is public since SDK 30 but its enums are still hidden: reach them by reflection
+        setEnum(delegate, "setIpAssignment", "android.net.IpConfiguration$IpAssignment", "STATIC");
         Log.d(TAG, String.valueOf(delegate.getIpAssignment()));
 
-        delegate.setProxySettings(IpConfiguration.ProxySettings.STATIC);
+        setEnum(delegate, "setProxySettings", "android.net.IpConfiguration$ProxySettings", "STATIC");
         Log.d(TAG, String.valueOf(delegate.getProxySettings()));
 
         ethernetManager.setConfiguration(delegate.getIpConfiguration());
@@ -74,5 +75,12 @@ public class EthernetManagerAndroidTest {
                 Log.v(TAG, m.toString());
             }
         }
+    }
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static void setEnum(Object target, String setter, String enumClassName, String value) throws Exception {
+        Class enumClass = Class.forName(enumClassName);
+        Method method = target.getClass().getMethod(setter, enumClass);
+        method.invoke(target, Enum.valueOf(enumClass, value));
     }
 }

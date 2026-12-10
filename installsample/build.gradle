@@ -45,7 +45,6 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation libs.kotlin.stdlib.jdk8
 
     implementation libs.androidx.appcompat
     implementation libs.androidx.constraintlayout

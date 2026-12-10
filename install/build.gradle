@@ -28,7 +28,6 @@ dependencies {
     compileOnly libs.dagger
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation libs.kotlin.stdlib.jdk8
 
     implementation project(':core')
 
@@ -36,11 +35,9 @@ dependencies {
     implementation libs.timber
 
     testImplementation libs.junit
-    //noinspection GradleDependency
     testImplementation libs.awaitility
 
     androidTestImplementation libs.androidx.test.ext.junit
-    //noinspection GradleDependency
     androidTestImplementation libs.awaitility
 }
 

@@ -49,6 +49,13 @@ subprojects {
             }
         }
     }
+    // JUnit 4 still pulls hamcrest-core 1.3, which duplicates the classes of hamcrest 2+
+    configurations.configureEach {
+        resolutionStrategy.dependencySubstitution {
+            substitute module('org.hamcrest:hamcrest-core') using module("org.hamcrest:hamcrest:${libs.versions.hamcrest.get()}")
+            substitute module('org.hamcrest:hamcrest-library') using module("org.hamcrest:hamcrest:${libs.versions.hamcrest.get()}")
+        }
+    }
     tasks.withType(org.jetbrains.kotlin.gradle.tasks.KotlinCompile).configureEach {
         compilerOptions {
             jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_1_8
