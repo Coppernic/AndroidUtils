@@ -6,32 +6,35 @@ import androidx.appcompat.app.AppCompatActivity
 import android.view.Menu
 import android.view.MenuItem
 import android.widget.Toast
+import fr.coppernic.app.sample.install.databinding.ActivityMainBinding
 import fr.coppernic.lib.utils.debug.DebugInfo
 import fr.coppernic.lib.utils.debug.SimpleProfiler
 import fr.coppernic.lib.utils.io.FileHelper
 import fr.coppernic.lib.utils.pm.Constants
 import fr.coppernic.lib.utils.pm.PackageManagerHelper
 import fr.coppernic.lib.utils.pm.PackageObserver
-import kotlinx.android.synthetic.main.activity_main.*
-import kotlinx.android.synthetic.main.content_main.*
 import timber.log.Timber
 import java.io.File
 
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var binding: ActivityMainBinding
     private lateinit var packageManagerHelper: PackageManagerHelper
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-        setSupportActionBar(toolbar)
+        binding = ActivityMainBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        setSupportActionBar(binding.toolbar)
 
-        btnOne.setOnClickListener { install("one.apk") }
-        btnTwo.setOnClickListener { install("two.apk") }
-        btnThree.setOnClickListener { install("three.apk") }
-        btnUninstall1.setOnClickListener { uninstall("fr.coppernic.app.test.install.one") }
-        btnUninstall2.setOnClickListener { uninstall("fr.coppernic.app.test.install.two") }
-        btnUninstall3.setOnClickListener { uninstall("fr.coppernic.app.test.install.three") }
+        with(binding.content) {
+            btnOne.setOnClickListener { install("one.apk") }
+            btnTwo.setOnClickListener { install("two.apk") }
+            btnThree.setOnClickListener { install("three.apk") }
+            btnUninstall1.setOnClickListener { uninstall("fr.coppernic.app.test.install.one") }
+            btnUninstall2.setOnClickListener { uninstall("fr.coppernic.app.test.install.two") }
+            btnUninstall3.setOnClickListener { uninstall("fr.coppernic.app.test.install.three") }
+        }
 
         packageManagerHelper = PackageManagerHelper(this)
         packageManagerHelper.packageObserver = object : PackageObserver {

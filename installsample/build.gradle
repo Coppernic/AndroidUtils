@@ -4,7 +4,6 @@ plugins {
 
 apply plugin: 'com.android.application'
 apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
 
 apply plugin: 'fr.coppernic.extensions'
 
@@ -31,6 +30,10 @@ android {
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
 
         manifestPlaceholders = [sharedUserId: "$applicationId"]
+    }
+
+    buildFeatures {
+        viewBinding true
     }
 
     buildTypes {
