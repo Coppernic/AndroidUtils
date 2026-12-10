@@ -1,9 +1,8 @@
 plugins {
-    id "fr.coppernic.versioning" version "3.1.2"
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.coppernic.versioning)
 }
-
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
 
 android {
     namespace 'fr.coppernic.lib.utils.install'
@@ -26,23 +25,23 @@ android {
 }
 
 dependencies {
-    compileOnly 'com.google.dagger:dagger:2.28.3'
+    compileOnly libs.dagger
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+    implementation libs.kotlin.stdlib.jdk8
 
     implementation project(':core')
 
     // Timber
-    implementation 'com.jakewharton.timber:timber:4.7.1'
+    implementation libs.timber
 
-    testImplementation 'junit:junit:4.13.1'
+    testImplementation libs.junit
     //noinspection GradleDependency
-    testImplementation 'org.awaitility:awaitility:3.0.0'
+    testImplementation libs.awaitility
 
-    androidTestImplementation 'androidx.test.ext:junit:1.1.2'
+    androidTestImplementation libs.androidx.test.ext.junit
     //noinspection GradleDependency
-    androidTestImplementation 'org.awaitility:awaitility:3.0.0'
+    androidTestImplementation libs.awaitility
 }
 
 apply from: rootProject.file('gradle/gradle-publish.gradle')

@@ -1,6 +1,4 @@
 buildscript {
-    ext.kotlin_version = '2.0.21'
-
     repositories {
         gradlePluginPortal()
         google()
@@ -10,11 +8,17 @@ buildscript {
     }
 
     dependencies {
-        classpath 'com.android.tools.build:gradle:8.13.2'
-        classpath "org.jetbrains.kotlin:kotlin-gradle-plugin:$kotlin_version"
-        classpath "gradle.plugin.coppernic:android-config:0.6.0"
-        classpath 'nu.studer:java-ordered-properties:1.0.4'
+        // Coppernic android plugin (fr.coppernic.extensions / fr.coppernic.android), used by sample apps
+        classpath libs.coppernic.android.config
+        classpath libs.java.ordered.properties
     }
+}
+
+plugins {
+    alias(libs.plugins.android.application) apply false
+    alias(libs.plugins.android.library) apply false
+    alias(libs.plugins.kotlin.android) apply false
+    alias(libs.plugins.coppernic.versioning) apply false
 }
 
 allprojects {

@@ -1,9 +1,8 @@
 plugins {
-    id "fr.coppernic.versioning" version "3.1.2"
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.coppernic.versioning)
 }
-
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
 
 versioning {
     releaseMode = 'snapshot'
@@ -48,45 +47,45 @@ android {
 }
 
 dependencies {
-    compileOnly 'com.google.dagger:dagger:2.28.3'
-    compileOnly 'com.google.android.material:material:1.3.0'
+    compileOnly libs.dagger
+    compileOnly libs.material
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
+    implementation libs.kotlin.stdlib.jdk8
 
     // Timber
-    implementation "org.slf4j:slf4j-api:1.7.30"
-    implementation 'com.jakewharton.timber:timber:4.7.1'
+    implementation libs.slf4j.api
+    implementation libs.timber
 
-    testImplementation 'junit:junit:4.13.1'
-    testImplementation 'org.hamcrest:hamcrest-all:1.3'
+    testImplementation libs.junit
+    testImplementation libs.hamcrest.all
     //noinspection GradleDependency 4.0.x is conflicting with hamcrest and needs java 8
-    testImplementation "org.awaitility:awaitility:3.0.0"
-    testImplementation 'org.mockito:mockito-core:3.5.9'
-    testImplementation 'org.robolectric:robolectric:4.18.1'
-    testImplementation 'org.amshove.kluent:kluent:1.65'
+    testImplementation libs.awaitility
+    testImplementation libs.mockito.core
+    testImplementation libs.robolectric
+    testImplementation libs.kluent
 
     // Timber
-    testImplementation ('com.jakewharton.timber:timber:4.7.1') {
+    testImplementation (libs.timber) {
         exclude group:'org.jetbrains'
     }
-    testImplementation ('com.arcao:slf4j-timber:3.1'){
+    testImplementation (libs.slf4j.timber){
         exclude group:'org.jetbrains'
     }
 
-    androidTestImplementation 'androidx.test:core:1.3.0'
-    androidTestImplementation 'androidx.test:rules:1.3.0'
-    androidTestImplementation 'androidx.test:runner:1.3.0'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.2'
+    androidTestImplementation libs.androidx.test.core
+    androidTestImplementation libs.androidx.test.rules
+    androidTestImplementation libs.androidx.test.runner
+    androidTestImplementation libs.androidx.test.ext.junit
     //noinspection GradleDependency 4.0.x is conflicting with hamcrest and needs java 8
-    androidTestImplementation "org.awaitility:awaitility:3.0.0"
-    androidTestImplementation 'org.amshove.kluent:kluent-android:1.65'
+    androidTestImplementation libs.awaitility
+    androidTestImplementation libs.kluent.android
 
     // Timber
-    androidTestImplementation ('com.jakewharton.timber:timber:4.7.1') {
+    androidTestImplementation (libs.timber) {
         exclude group:'org.jetbrains'
     }
-    androidTestImplementation ('com.arcao:slf4j-timber:3.1'){
+    androidTestImplementation (libs.slf4j.timber){
         exclude group:'org.jetbrains'
     }
 }
