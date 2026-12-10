@@ -21,6 +21,6 @@ public class ExampleInstrumentedTest {
         // Context of the app under test.
         Context appContext = InstrumentationRegistry.getInstrumentation().getTargetContext();
 
-        assertEquals("fr.coppernic.lib.utils.test", appContext.getPackageName());
+        assertEquals("fr.coppernic.lib.utils.install.test", appContext.getPackageName());
     }
 }

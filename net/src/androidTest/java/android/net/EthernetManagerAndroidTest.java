@@ -6,6 +6,7 @@ import android.os.Looper;
 import android.util.Log;
 
 import org.jetbrains.annotations.Nullable;
+import org.junit.Assume;
 import org.junit.Before;
 import org.junit.Test;
 
@@ -38,6 +39,8 @@ public class EthernetManagerAndroidTest {
     @UiThreadTest
     @Test
     public void test() throws Exception {
+        // Hidden EthernetManager.getConfiguration() is gone since Android 13
+        Assume.assumeTrue(android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU);
         //printClassInfo(ethernetManager);
 
         IpConfiguration ipConfig = ethernetManager.getConfiguration();

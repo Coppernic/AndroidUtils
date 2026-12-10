@@ -24,6 +24,10 @@ public class ExampleInstrumentedTest {
 
         assertEquals("fr.coppernic.lib.utils.net.test", appContext.getPackageName());
 
-        appContext.startActivity(new Intent("android.settings.ETHERNET_SETTINGS"));
+        // Not every terminal has an ethernet settings screen (Access-ER has none)
+        Intent intent = new Intent("android.settings.ETHERNET_SETTINGS").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        if (intent.resolveActivity(appContext.getPackageManager()) != null) {
+            appContext.startActivity(intent);
+        }
     }
 }
