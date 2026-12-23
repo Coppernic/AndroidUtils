@@ -8,7 +8,8 @@
 - `ui`: resources are now in `fr.coppernic.lib.utils.ui.R` (was `fr.coppernic.lib.utils.R`, shared with `core`).
 - `rx`: `BaseServiceManager<T>` and the emitter helpers `success` / `next` now require a non-null type
   (`T : Any`). RxJava never accepted null values.
-- Libraries are published on the Coppernic Nexus (`com.github.Coppernic.AndroidUtils:<module>:<version>`).
+- Libraries are published on the Coppernic Nexus (`com.github.Coppernic.AndroidUtils:<module>:<version>`),
+  with sources and javadoc jars.
   JCenter / Bintray artifacts `fr.coppernic.lib.android-utils:*` are no longer published.
 - Libraries are compiled with Kotlin 2.0: Kotlin apps need Kotlin 1.9 or later to compile against them.
 - Dependencies that are part of the public API are now published with the `compile` scope: `install` exposes
