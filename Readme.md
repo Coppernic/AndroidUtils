@@ -22,7 +22,8 @@ This lib provides all necessary classes to install app on Android. Application u
 
 ## Download
 
-Libraries are built by [JitPack](https://jitpack.io/#Coppernic/AndroidUtils) from git tags.
+Libraries are built by [JitPack](https://jitpack.io/#Coppernic/AndroidUtils) from git tags. Coppernic projects can also
+get them from the Coppernic Nexus (`libs-release-coppernic`), with the same coordinates.
 
 ```groovy
 repositories {
@@ -46,6 +47,11 @@ JDK 17 is required.
 ./gradlew assembleDebug testDebugUnitTest
 # Publish the libraries to the local Maven repository, as JitPack does
 ./gradlew :core:publishToMavenLocal :install:publishToMavenLocal :net:publishToMavenLocal :rx:publishToMavenLocal :ui:publishToMavenLocal
+# Publish a release to the Coppernic Nexus, from the release tag
+# (credentials: nexus_user / nexus_password in ~/.gradle/gradle.encrypted.properties, or -PnexusUser / -PnexusPassword)
+VERSION=<tag> ./gradlew :core:publishReleasePublicationToNexusRepository :install:publishReleasePublicationToNexusRepository \
+    :net:publishReleasePublicationToNexusRepository :rx:publishReleasePublicationToNexusRepository \
+    :ui:publishReleasePublicationToNexusRepository
 ```
 
 Dependency versions are in `gradle/libs.versions.toml`.

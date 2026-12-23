@@ -11,6 +11,9 @@ buildscript {
         // Coppernic android plugin (fr.coppernic.extensions / fr.coppernic.android), used by sample apps
         classpath libs.coppernic.android.config
         classpath libs.java.ordered.properties
+        // Encrypted Nexus credentials (~/.gradle/gradle.encrypted.properties). 2.1 is the version android-config
+        // is built with: 3.x changed the API it uses (credentials.nexus_user)
+        classpath libs.gradle.credentials
     }
 }
 
