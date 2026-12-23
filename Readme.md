@@ -22,20 +22,20 @@ This lib provides all necessary classes to install app on Android. Application u
 
 ## Download
 
-Libraries are built by [JitPack](https://jitpack.io/#Coppernic/AndroidUtils) from git tags. Coppernic projects can also
-get them from the Coppernic Nexus (`libs-release-coppernic`), with the same coordinates.
+Libraries are published on the Coppernic Nexus, in `libs-release-coppernic`.
 
 ```groovy
 repositories {
-    maven { url "https://jitpack.io" }
+    // Coppernic Nexus repository that serves libs-release-coppernic
+    maven { url "https://nexus.coppernic.fr/repository/libs-release-coppernic" }
 }
 
 dependencies {
-    implementation 'com.github.Coppernic.AndroidUtils:core:<tag>'
-    implementation 'com.github.Coppernic.AndroidUtils:install:<tag>'
-    implementation 'com.github.Coppernic.AndroidUtils:net:<tag>'
-    implementation 'com.github.Coppernic.AndroidUtils:rx:<tag>'
-    implementation 'com.github.Coppernic.AndroidUtils:ui:<tag>'
+    implementation 'com.github.Coppernic.AndroidUtils:core:<version>'
+    implementation 'com.github.Coppernic.AndroidUtils:install:<version>'
+    implementation 'com.github.Coppernic.AndroidUtils:net:<version>'
+    implementation 'com.github.Coppernic.AndroidUtils:rx:<version>'
+    implementation 'com.github.Coppernic.AndroidUtils:ui:<version>'
 }
 ```
 
@@ -45,7 +45,7 @@ JDK 17 is required.
 
 ```bash
 ./gradlew assembleDebug testDebugUnitTest
-# Publish the libraries to the local Maven repository, as JitPack does
+# Publish the libraries to the local Maven repository
 ./gradlew :core:publishToMavenLocal :install:publishToMavenLocal :net:publishToMavenLocal :rx:publishToMavenLocal :ui:publishToMavenLocal
 # Publish a release to the Coppernic Nexus, from the release tag
 # (credentials: nexus_user / nexus_password in ~/.gradle/gradle.encrypted.properties, or -PnexusUser / -PnexusPassword)
