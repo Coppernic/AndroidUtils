@@ -1,6 +1,12 @@
 // Publishes the release variant of an Android library module, with its sources.
-// Used by JitPack (see jitpack.yml): ./gradlew publishToMavenLocal
+// Local: ./gradlew publishToMavenLocal
+// Coppernic Nexus: VERSION=<tag> ./gradlew publishReleasePublicationToNexusRepository
 apply plugin: 'maven-publish'
+apply plugin: 'nu.studer.credentials'
+
+// -PnexusUser / -PnexusPassword first, then the encrypted credentials (nexus_user / nexus_password)
+String nexusUser = project.findProperty('nexusUser') ?: credentials.nexus_user ?: ''
+String nexusPassword = project.findProperty('nexusPassword') ?: credentials.nexus_password ?: ''
 
 android {
     publishing {
@@ -12,13 +18,23 @@ android {
 
 afterEvaluate {
     publishing {
+        repositories {
+            maven {
+                name = 'nexus'
+                url = 'https://nexus.coppernic.fr/repository/libs-release-coppernic'
+                credentials {
+                    username = nexusUser
+                    password = nexusPassword
+                }
+            }
+        }
         publications {
             release(MavenPublication) {
                 from components.release
 
                 groupId GROUP
                 artifactId project.name
-                // JitPack builds a tag: VERSION is that tag, so POM dependencies between modules match it
+                // VERSION is the release tag: the versioning plugin names versions after the branch outside master
                 version System.getenv('VERSION') ?: project.versioning.info.display
 
                 pom {

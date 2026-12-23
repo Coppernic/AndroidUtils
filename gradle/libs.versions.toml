@@ -4,6 +4,7 @@ kotlin = "2.0.21"
 coppernic-versioning = "3.1.2"
 coppernic-android-config = "0.6.0"
 java-ordered-properties = "1.0.4"
+gradle-credentials = "2.1"
 
 androidx-appcompat = "1.7.1"
 androidx-constraintlayout = "2.2.1"
@@ -35,6 +36,7 @@ robolectric = "4.18.1"
 # Build classpath of the Coppernic android plugin (applied with buildscript)
 coppernic-android-config = { module = "gradle.plugin.coppernic:android-config", version.ref = "coppernic-android-config" }
 java-ordered-properties = { module = "nu.studer:java-ordered-properties", version.ref = "java-ordered-properties" }
+gradle-credentials = { module = "nu.studer:gradle-credentials-plugin", version.ref = "gradle-credentials" }
 
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "coroutines" }
 
