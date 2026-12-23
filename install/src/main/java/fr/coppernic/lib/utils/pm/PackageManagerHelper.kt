@@ -1,15 +1,11 @@
 package fr.coppernic.lib.utils.pm
 
 import android.Manifest
-import android.annotation.TargetApi
 import android.app.PendingIntent
-import android.app.admin.DevicePolicyManager
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
-import android.content.pm.IPackageDeleteObserver
-import android.content.pm.IPackageInstallObserver
 import android.content.pm.PackageInstaller
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -23,8 +19,6 @@ import timber.log.Timber
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.lang.reflect.InvocationTargetException
-import java.lang.reflect.Method
 import java.util.concurrent.atomic.AtomicBoolean
 
 private const val EXTRA_PACKAGE_NAME = "android.content.pm.extra.PACKAGE_NAME"
@@ -32,21 +26,7 @@ private const val STATUS_FAILURE = 1
 
 class PackageManagerHelper constructor(private val context: Context) : Disposable {
 
-    private val installMethod: Method
-    private val uninstallMethod: Method
     private val registered = AtomicBoolean(false)
-
-    private val installObserver = object : IPackageInstallObserver.Stub() {
-        override fun packageInstalled(packageName: String, returnCode: Int) {
-            packageObserver.onPackageInstalled(packageName, returnCode)
-        }
-    }
-
-    private val deleteObserver = object : IPackageDeleteObserver.Stub() {
-        override fun packageDeleted(packageName: String, returnCode: Int) {
-            packageObserver.onPackageDeleted(packageName, returnCode)
-        }
-    }
 
     var packageObserver = object : PackageObserver {
         override fun onPackageDeleted(packageName: String, returnCode: Int) {
@@ -60,7 +40,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
         override fun onReceive(context: Context, intent: Intent) {
             val action = intent.action ?: ""
             val returnCode = intent.getIntExtra(EXTRA_LEGACY_STATUS, STATUS_FAILURE)
-            val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME)
+            val packageName = intent.getStringExtra(EXTRA_PACKAGE_NAME) ?: ""
 
             if (BuildConfig.DEBUG) {
                 Timber.v("package $packageName, code $returnCode")
@@ -77,21 +57,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
         }
     }
 
-    init {
-        val types = arrayOf<Class<*>>(Uri::class.java,
-                IPackageInstallObserver::class.java,
-                Int::class.java,
-                String::class.java)
-        val uninstallTypes = arrayOf<Class<*>>(String::class.java,
-                IPackageDeleteObserver::class.java,
-                Int::class.java)
-
-        val pm = context.packageManager
-
-        installMethod = pm.javaClass.getMethod("installPackage", *types)
-        uninstallMethod = pm.javaClass.getMethod("deletePackage", *uninstallTypes)
-    }
-
     override fun isDisposed(): Boolean {
         return !registered.get()
     }
@@ -104,24 +69,16 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      * Uninstall package
      *
      * @param packageName Name of the package to uninstall
+     * @param flags Not used since Android 7, kept for compatibility
      * @throws PackageException
      */
+    @Suppress("UNUSED_PARAMETER")
     @Throws(PackageException::class)
     fun uninstallPackage(packageName: String, flags: Int = 0) {
         if (!AppHelper.isPackageInstalled(context, packageName)) {
             packageObserver.onPackageDeleted(packageName, DELETE_SUCCEEDED)
-        } else if (Build.VERSION.SDK_INT >= 24) {
-            uninstallPackageStage(packageName)
         } else {
-            if (isDeviceOwner(packageName)) {
-                Timber.e("Cannot delete $packageName. This app is the device owner.")
-                return
-            }
-            try {
-                uninstallMethod.invoke(context.packageManager, packageName, deleteObserver, flags)
-            } catch (e: Exception) {
-                throw PackageException(e)
-            }
+            uninstallPackageStage(packageName)
         }
     }
 
@@ -142,8 +99,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      *
      * @param apkFile File to the apk to install
      * @throws IllegalArgumentException
-     * @throws IllegalAccessException
-     * @throws InvocationTargetException
+     * @throws PackageException
      */
     @Throws(IllegalArgumentException::class, PackageException::class)
     fun installPackage(apkFile: File) {
@@ -159,19 +115,14 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      * Install an application
      *
      * @param packageUri Uri to the apk to install
+     * @param flags Not used since Android 7, kept for compatibility
+     * @param installerPackageName Not used since Android 7, kept for compatibility
      * @throws PackageException
      */
+    @Suppress("UNUSED_PARAMETER")
     @Throws(PackageException::class)
     fun installPackage(packageUri: Uri, flags: Int = INSTALL_REPLACE_EXISTING, installerPackageName: String? = null) {
-        if (Build.VERSION.SDK_INT >= 24) {
-            doPackageStage(packageUri)
-        } else {
-            try {
-                installMethod.invoke(context.packageManager, packageUri, installObserver, flags, installerPackageName)
-            } catch (e: Exception) {
-                throw PackageException(e)
-            }
-        }
+        doPackageStage(packageUri)
     }
 
     private fun register() {
@@ -179,7 +130,12 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
             val intentFilter = IntentFilter()
             intentFilter.addAction(BROADCAST_ACTION_INSTALL)
             intentFilter.addAction(BROADCAST_ACTION_UNINSTALL)
-            context.applicationContext.registerReceiver(broadcastReceiver, intentFilter)
+            // Status broadcasts come from our own PendingIntent: no other app needs to reach the receiver
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                context.applicationContext.registerReceiver(broadcastReceiver, intentFilter, Context.RECEIVER_NOT_EXPORTED)
+            } else {
+                context.applicationContext.registerReceiver(broadcastReceiver, intentFilter)
+            }
             registered.set(true)
         }
     }
@@ -197,7 +153,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
      * Below function is copied mostly as-is from
      * https://android.googlesource.com/platform/packages/apps/PackageInstaller/+/06163dec5a23bb3f17f7e6279f6d46e1851b7d16
      */
-    @TargetApi(24)
     private fun doPackageStage(packageURI: Uri) {
         try {
             val inputStream = context.contentResolver.openInputStream(packageURI)
@@ -209,7 +164,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
         }
     }
 
-    @TargetApi(24)
     private fun doPackageStage(inputStream: InputStream) {
         register()
 
@@ -233,13 +187,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
                 Closeables.closeQuietly(inputStream)
                 Closeables.closeQuietly(out)
             }
-            // Create a PendingIntent and use it to generate the IntentSender
-            val broadcastIntent = Intent(BROADCAST_ACTION_INSTALL)
-            val pendingIntent = PendingIntent.getBroadcast(
-                    context,
-                    sessionId,
-                    broadcastIntent,
-                    PendingIntent.FLAG_UPDATE_CURRENT)
+            val pendingIntent = createStatusPendingIntent(context, BROADCAST_ACTION_INSTALL, sessionId)
             session.commit(pendingIntent.intentSender)
         } catch (e: IOException) {
             Timber.d(e, "Failure")
@@ -249,7 +197,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
     }
 
 
-    @TargetApi(24)
     private fun uninstallPackageStage(packageName: String) {
         register()
 
@@ -261,13 +208,7 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
          * this package's package name to be able to uninstall from here.
          */
         pm.setInstallerPackageName(packageName, context.packageName)
-        // Create a PendingIntent and use it to generate the IntentSender
-        val broadcastIntent = Intent(BROADCAST_ACTION_UNINSTALL)
-        val pendingIntent = PendingIntent.getBroadcast(
-                context, // context
-                0, // arbitary
-                broadcastIntent,
-                PendingIntent.FLAG_UPDATE_CURRENT)
+        val pendingIntent = createStatusPendingIntent(context, BROADCAST_ACTION_UNINSTALL, 0)
         packageInstaller.uninstall(packageName, pendingIntent.intentSender)
     }
 
@@ -278,21 +219,6 @@ class PackageManagerHelper constructor(private val context: Context) : Disposabl
                 context.packageName) == PackageManager.PERMISSION_GRANTED
 
         return hasInstallPermission && hasDeletePermission
-    }
-
-    /**
-     * Checks if an app is the current device owner.
-     *
-     * @param packageName to check
-     * @return true if it is the device owner app
-     */
-    private fun isDeviceOwner(packageName: String): Boolean {
-        if (Build.VERSION.SDK_INT < 18) {
-            return false
-        }
-
-        val manager = context.getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager?
-        return manager?.isDeviceOwnerApp(packageName) ?: false
     }
 
     private fun bundleToString(bundle: Bundle?): String {
@@ -312,4 +238,19 @@ private enum class State {
     INSTALLING,
     UNINSTALLING,
     IDLE
+}
+
+/**
+ * PendingIntent that PackageInstaller fires with the result of an install or uninstall.
+ *
+ * It must be mutable because PackageInstaller adds the status extras to it, and explicit because Android 14
+ * refuses mutable PendingIntents with an implicit intent.
+ */
+internal fun createStatusPendingIntent(context: Context, action: String, requestCode: Int): PendingIntent {
+    val intent = Intent(action).setPackage(context.packageName)
+    return PendingIntent.getBroadcast(
+            context,
+            requestCode,
+            intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_MUTABLE)
 }

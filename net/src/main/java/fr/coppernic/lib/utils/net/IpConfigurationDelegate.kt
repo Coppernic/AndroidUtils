@@ -3,13 +3,10 @@ package fr.coppernic.lib.utils.net
 import android.net.IpConfiguration
 import android.net.ProxyInfo
 import android.net.StaticIpConfiguration
-import android.os.Build
-import androidx.annotation.RequiresApi
 import org.apache.commons.lang3.ClassUtils
 import org.apache.commons.lang3.reflect.MethodUtils
 import java.lang.reflect.Method
 
-@RequiresApi(Build.VERSION_CODES.LOLLIPOP)
 class IpConfigurationDelegate(val ipConfiguration: IpConfiguration) {
 
     private val getStaticIpConfigurationMethod: Method

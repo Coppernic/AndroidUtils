@@ -2,7 +2,6 @@ package fr.coppernic.lib.utils.os
 
 import android.app.ActivityManager
 import android.content.Context
-import android.os.Build
 import android.os.Environment
 import android.os.StatFs
 import fr.coppernic.lib.utils.io.StorageHelper
@@ -21,16 +20,11 @@ object MemoryHelper {
      *
      * @return Number of bytes available.
      */
-    @Suppress("DEPRECATION")
     fun getAvailableInternalMemorySize(): Long {
         val path = Environment.getDataDirectory()
         val stat = StatFs(path.path)
 
-        return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            stat.blockSize.toLong() * stat.availableBlocks.toLong()
-        } else {
-            stat.blockSizeLong * stat.availableBlocksLong
-        }
+        return stat.blockSizeLong * stat.availableBlocksLong
     }
 
     /**
@@ -40,16 +34,11 @@ object MemoryHelper {
      *
      * @return Total number of bytes.
      */
-    @Suppress("DEPRECATION")
     fun getTotalInternalMemorySize(): Long {
         val path = Environment.getDataDirectory()
         val stat = StatFs(path.path)
 
-        return if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            stat.blockSize.toLong() * stat.blockCount.toLong()
-        } else {
-            stat.blockSizeLong * stat.blockCountLong
-        }
+        return stat.blockSizeLong * stat.blockCountLong
     }
 
     /**
@@ -60,7 +49,6 @@ object MemoryHelper {
      *
      * @return Device's memory information
      */
-    @Suppress("DEPRECATION")
     fun getMemInfo(): MemInfo {
         val ret = MemInfo()
         try {
@@ -87,13 +75,8 @@ object MemoryHelper {
         val list = StorageHelper.determineStorageOptions()
         LOG.debug("Calculate size of {}", list[0])
         val stat = StatFs(list[0])
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.JELLY_BEAN_MR2) {
-            ret.memTotal = stat.blockSize.toLong() * stat.blockCount.toLong() shr 10
-            ret.memFree = stat.blockSize.toLong() * stat.availableBlocks.toLong() shr 10
-        } else {
-            ret.memTotal = stat.blockSizeLong * stat.blockCountLong
-            ret.memFree = stat.blockSizeLong * stat.availableBlocksLong
-        }
+        ret.memTotal = stat.blockSizeLong * stat.blockCountLong
+        ret.memFree = stat.blockSizeLong * stat.availableBlocksLong
         LOG.debug(ret.toString())
         ret.memUsed = ret.memTotal - ret.memFree
 

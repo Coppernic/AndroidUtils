@@ -1,5 +1,6 @@
 package fr.coppernic.lib.utils.result
 
+import android.os.Build
 import android.os.Parcel
 import android.os.Parcelable
 
@@ -332,7 +333,7 @@ enum class RESULT {
 
 class ResultParcelable(val result: RESULT) : Parcelable {
 
-    constructor(parcel: Parcel) : this(parcel.readSerializable() as RESULT)
+    constructor(parcel: Parcel) : this(readResult(parcel))
 
     override fun writeToParcel(parcel: Parcel, flags: Int) {
         parcel.writeSerializable(result)
@@ -351,6 +352,17 @@ class ResultParcelable(val result: RESULT) : Parcelable {
             return arrayOfNulls(size)
         }
     }
+}
+
+private fun readResult(parcel: Parcel): RESULT {
+    // The typed readSerializable is broken on API 33 (androidx ParcelCompat also waits for 34)
+    val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+        parcel.readSerializable(RESULT::class.java.classLoader, RESULT::class.java)
+    } else {
+        @Suppress("DEPRECATION")
+        parcel.readSerializable() as RESULT?
+    }
+    return requireNotNull(result) { "No RESULT in parcel" }
 }
 
 class ResultException : Exception {

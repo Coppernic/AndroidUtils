@@ -1,5 +1,3 @@
-- **master** : [![pipeline status](https://travis-ci.org/Coppernic/AndroidUtils.svg?branch=master)](https://github.com/Coppernic/AndroidUtils)
-
 # Android Utils
 
 Collection of utilities for Android applications
@@ -16,18 +14,41 @@ This lib provide utility class and methods
 
 This lib provides all necessary classes to install app on Android. Application using this lib needs to share `android.uid.system`
 
+## Requirements
+
+- Android 10 (API 29) or later
+- Java 8 bytecode: apps compiling with Java 8 or later can use the libraries
+- Kotlin apps: Kotlin 1.9 or later (the libraries are compiled with Kotlin 2.0)
+
 ## Download
 
-```
+Libraries are built by [JitPack](https://jitpack.io/#Coppernic/AndroidUtils) from git tags.
+
+```groovy
 repositories {
-    jcenter()
+    maven { url "https://jitpack.io" }
 }
 
 dependencies {
-    implement 'fr.coppernic.lib.android-utils:core:0.0.4'
-    implement 'fr.coppernic.lib.android-utils:install:0.0.4'
+    implementation 'com.github.Coppernic.AndroidUtils:core:<tag>'
+    implementation 'com.github.Coppernic.AndroidUtils:install:<tag>'
+    implementation 'com.github.Coppernic.AndroidUtils:net:<tag>'
+    implementation 'com.github.Coppernic.AndroidUtils:rx:<tag>'
+    implementation 'com.github.Coppernic.AndroidUtils:ui:<tag>'
 }
 ```
+
+## Build
+
+JDK 17 is required.
+
+```bash
+./gradlew assembleDebug testDebugUnitTest
+# Publish the libraries to the local Maven repository, as JitPack does
+./gradlew :core:publishToMavenLocal :install:publishToMavenLocal :net:publishToMavenLocal :rx:publishToMavenLocal :ui:publishToMavenLocal
+```
+
+Dependency versions are in `gradle/libs.versions.toml`.
 
 ## Usage
 

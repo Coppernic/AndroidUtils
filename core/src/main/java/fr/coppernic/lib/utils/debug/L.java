@@ -3,8 +3,6 @@ package fr.coppernic.lib.utils.debug;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import fr.bipi.tressence.common.utils.Info;
-
 import static fr.coppernic.lib.utils.io.BytesHelper.byteArrayToString;
 
 /**
@@ -27,7 +25,7 @@ public final class L {
      */
     public static void m(String tag) {
         Logger l = LoggerFactory.getLogger(tag);
-        l.trace(Info.getMethodName(sDepth));
+        l.trace(DebugInfo.getMethodName(sDepth));
     }
 
     /**
@@ -39,7 +37,7 @@ public final class L {
     public static void m(String tag, boolean debug) {
         if (debug) {
             Logger l = LoggerFactory.getLogger(tag);
-            l.trace(Info.getMethodName(sDepth));
+            l.trace(DebugInfo.getMethodName(sDepth));
         }
     }
 
@@ -53,7 +51,7 @@ public final class L {
     public static void m(String tag, boolean debug, String msg) {
         if (debug) {
             Logger l = LoggerFactory.getLogger(tag);
-            l.trace("{}, {}", Info.getMethodName(sDepth), msg);
+            l.trace("{}, {}", DebugInfo.getMethodName(sDepth), msg);
         }
     }
 
@@ -64,7 +62,7 @@ public final class L {
      */
     public static void mt(String tag) {
         Logger l = LoggerFactory.getLogger(tag);
-        l.trace("{}, {}", Info.getMethodName(sDepth), Info.getThreadInfoString());
+        l.trace("{}, {}", DebugInfo.getMethodName(sDepth), DebugInfo.getThreadInfoString());
     }
 
     /**
@@ -76,7 +74,7 @@ public final class L {
     public static void mt(String tag, boolean debug) {
         if (debug) {
             Logger l = LoggerFactory.getLogger(tag);
-            l.trace("{}, {}", Info.getMethodName(sDepth), Info.getThreadInfoString());
+            l.trace("{}, {}", DebugInfo.getMethodName(sDepth), DebugInfo.getThreadInfoString());
         }
     }
 
@@ -89,7 +87,7 @@ public final class L {
     public static void mt(String tag, boolean debug, String msg) {
         if (debug) {
             Logger l = LoggerFactory.getLogger(tag);
-            l.trace("{}, {}, {}", Info.getMethodName(sDepth), Info.getThreadInfoString(), msg);
+            l.trace("{}, {}, {}", DebugInfo.getMethodName(sDepth), DebugInfo.getThreadInfoString(), msg);
         }
     }
 

@@ -1,20 +1,13 @@
 plugins {
-    id "fr.coppernic.versioning" version "3.1.2"
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.coppernic.versioning)
 }
 
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-android-extensions'
-
 android {
-    compileSdkVersion 29
+    namespace 'fr.coppernic.lib.utils.ui'
 
     defaultConfig {
-        minSdkVersion 17
-        targetSdkVersion 29
-        versionCode versioning.info.versionCode
-        versionName versioning.info.display
-
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         consumerProguardFiles 'consumer-rules.pro'
     }
@@ -30,18 +23,17 @@ android {
 
 dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
-    implementation 'androidx.appcompat:appcompat:1.2.0'
-    implementation 'androidx.core:core-ktx:1.3.2'
+    implementation libs.androidx.appcompat
+    implementation libs.androidx.core.ktx
 
-    implementation 'androidx.preference:preference-ktx:1.1.1'
+    implementation libs.androidx.preference.ktx
 
     // Timber
-    implementation 'com.jakewharton.timber:timber:4.7.1'
+    implementation libs.timber
 
-    testImplementation 'junit:junit:4.13.1'
-    androidTestImplementation 'androidx.test.ext:junit:1.1.2'
-    androidTestImplementation 'androidx.test.espresso:espresso-core:3.3.0'
+    testImplementation libs.junit
+    androidTestImplementation libs.androidx.test.ext.junit
+    androidTestImplementation libs.androidx.test.espresso.core
 }
 
 apply from: rootProject.file('gradle/gradle-publish.gradle')

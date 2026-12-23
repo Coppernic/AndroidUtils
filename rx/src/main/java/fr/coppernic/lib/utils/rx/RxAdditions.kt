@@ -27,7 +27,7 @@ fun CompletableEmitter?.error(obj: Throwable) {
     }
 }
 
-fun <T> SingleEmitter<T>?.success(obj: T) {
+fun <T : Any> SingleEmitter<T>?.success(obj: T) {
     if (this != null && !isDisposed) {
         onSuccess(obj)
     } else {
@@ -47,7 +47,7 @@ fun <T> SingleEmitter<T>?.error(obj: Throwable) {
     }
 }
 
-fun <T> ObservableEmitter<T>?.next(obj: T) {
+fun <T : Any> ObservableEmitter<T>?.next(obj: T) {
     if (this != null && !isDisposed) {
         onNext(obj)
     } else {
@@ -77,7 +77,7 @@ fun <T> ObservableEmitter<T>?.error(obj: Throwable) {
     }
 }
 
-fun <T> FlowableEmitter<T>?.next(obj: T) {
+fun <T : Any> FlowableEmitter<T>?.next(obj: T) {
     if (this != null && !isCancelled) {
         onNext(obj)
     } else {

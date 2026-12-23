@@ -1,51 +1,55 @@
 plugins {
-    id "fr.coppernic.versioning" version "3.1.2"
+    alias(libs.plugins.android.library)
+    alias(libs.plugins.kotlin.android)
+    alias(libs.plugins.coppernic.versioning)
 }
 
-apply plugin: 'com.android.library'
-apply plugin: 'kotlin-android'
-apply plugin: 'kotlin-kapt'
-
 android {
-    compileSdkVersion 28
+    namespace 'fr.coppernic.lib.utils.install'
 
     defaultConfig {
-        minSdkVersion 17
-        targetSdkVersion 28
-        versionCode versioning.info.versionCode
-        versionName versioning.info.display
-
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Robolectric needs the merged resources
+    testOptions {
+        unitTests {
+            includeAndroidResources = true
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 
 }
 
 dependencies {
-    compileOnly 'com.google.dagger:dagger:2.28.3'
+    compileOnly libs.dagger
 
     implementation fileTree(dir: 'libs', include: ['*.jar'])
-    implementation "org.jetbrains.kotlin:kotlin-stdlib-jdk8:$kotlin_version"
 
-    implementation 'fr.coppernic.lib.android-utils:core:0.1.0'
+    // PackageManagerHelper implements core's Disposable: apps need core at compile time
+    api project(':core')
 
     // Timber
-    implementation 'com.jakewharton.timber:timber:4.7.1'
-    implementation 'fr.bipi.treessence:treessence:0.3.0'
+    implementation libs.timber
 
-    testImplementation 'junit:junit:4.13.1'
-    //noinspection GradleDependency
-    testImplementation 'org.awaitility:awaitility:3.0.0'
+    testImplementation libs.junit
+    testImplementation libs.awaitility
+    testImplementation libs.robolectric
+    testImplementation libs.androidx.test.core
 
-    androidTestImplementation 'androidx.test.ext:junit:1.1.2'
-    //noinspection GradleDependency
-    androidTestImplementation 'org.awaitility:awaitility:3.0.0'
+    androidTestImplementation libs.androidx.test.ext.junit
+    androidTestImplementation libs.androidx.test.runner
+    androidTestImplementation libs.awaitility
 }
 
 apply from: rootProject.file('gradle/gradle-publish.gradle')

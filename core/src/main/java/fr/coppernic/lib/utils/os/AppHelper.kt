@@ -7,10 +7,8 @@ import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
 import android.content.pm.Signature
-import android.os.Build
 import android.os.Looper
 import android.os.PowerManager
-import androidx.annotation.RequiresApi
 import fr.coppernic.lib.utils.BuildConfig
 import fr.coppernic.lib.utils.core.HashHelpers
 import fr.coppernic.lib.utils.io.BytesHelper
@@ -37,7 +35,8 @@ object AppHelper {
         val pm = context.packageManager
         try {
             val pi = pm.getPackageInfo(packageName, PackageManager.GET_GIDS)
-            ret = pi.applicationInfo.uid
+            // Same fallback as an unknown package: 0
+            ret = pi.applicationInfo?.uid ?: 0
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
         }
@@ -107,7 +106,7 @@ object AppHelper {
     fun getAppVersionName(context: Context, packageName: String = context.packageName): String {
         if (packageName.trim().isEmpty()) return ""
         return try {
-            context.packageManager.getPackageInfo(packageName, 0).versionName
+            context.packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             ""
@@ -124,7 +123,8 @@ object AppHelper {
     fun getAppVersionCode(context: Context, packageName: String = context.packageName): Int {
         if (packageName.trim().isEmpty()) return -1
         return try {
-            context.packageManager.getPackageInfo(packageName, 0).versionCode
+            // Lower 32 bits: same value as the deprecated versionCode field
+            context.packageManager.getPackageInfo(packageName, 0).longVersionCode.toInt()
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             -1
@@ -142,8 +142,14 @@ object AppHelper {
     fun getAppSignatures(context: Context, packageName: String = context.packageName): List<Signature> {
         if (packageName.trim().isEmpty()) return emptyList()
         return try {
-            val pm = context.packageManager
-            pm.getPackageInfo(packageName, PackageManager.GET_SIGNATURES).signatures.toList()
+            val signingInfo = context.packageManager
+                .getPackageInfo(packageName, PackageManager.GET_SIGNING_CERTIFICATES)
+                .signingInfo ?: return emptyList()
+            legacySignatures(
+                signingInfo.hasMultipleSigners(),
+                signingInfo.apkContentsSigners,
+                signingInfo.signingCertificateHistory
+            )
         } catch (e: PackageManager.NameNotFoundException) {
             e.printStackTrace()
             emptyList()
@@ -288,7 +294,6 @@ object AppHelper {
      * @param context Android context
      * @param intent  Intent to broadcast
      */
-    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
     @SuppressLint("MissingPermission")
     fun sendBroadcast(context: Context, intent: Intent) {
         if (isSharingSystemUid(context)) {
@@ -308,7 +313,6 @@ object AppHelper {
      * @param context Android context
      * @param intent  Intent to broadcast
      */
-    @RequiresApi(api = Build.VERSION_CODES.JELLY_BEAN_MR1)
     @SuppressLint("MissingPermission")
     fun sendBroadcast(context: Context, intent: Intent, permission: String?) {
         if (isSharingSystemUid(context)) {
@@ -318,4 +322,21 @@ object AppHelper {
             context.sendBroadcast(intent, permission)
         }
     }
+}
+
+/**
+ * Selects the certificates the deprecated `GET_SIGNATURES` flag returned, so that hashes stay
+ * the same: all signers for a multi-signer APK, otherwise the oldest certificate of the
+ * rotation lineage (the current one when the key was never rotated).
+ *
+ * @param history signing certificate history, oldest first
+ */
+internal fun legacySignatures(
+    hasMultipleSigners: Boolean,
+    contentsSigners: Array<Signature>?,
+    history: Array<Signature>?
+): List<Signature> = if (hasMultipleSigners) {
+    contentsSigners?.toList().orEmpty()
+} else {
+    listOfNotNull(history?.firstOrNull())
 }

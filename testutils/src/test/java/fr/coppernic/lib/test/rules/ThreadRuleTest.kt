@@ -1,7 +1,5 @@
 package fr.coppernic.lib.test.rules
 
-import fr.bipi.tressence.common.utils.Info
-import fr.bipi.tressence.console.SystemLogTree
 import org.junit.*
 import timber.log.Timber
 
@@ -11,7 +9,11 @@ class ThreadRuleTest {
         @BeforeClass
         @JvmStatic
         fun beforeClass() {
-            Timber.plant(SystemLogTree())
+            Timber.plant(object : Timber.Tree() {
+                override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
+                    println(message)
+                }
+            })
         }
 
         @AfterClass
@@ -27,11 +29,11 @@ class ThreadRuleTest {
 
     @Before
     fun setUp() {
-        Timber.d("${Info.getMethodName()}: I am on thread ${Info.getThreadInfoString()}")
+        Timber.d("setUp: I am on thread ${Thread.currentThread()}")
     }
 
     @Test
     fun thread() {
-        Timber.d("${Info.getMethodName()}: I am on thread ${Info.getThreadInfoString()}")
+        Timber.d("thread: I am on thread ${Thread.currentThread()}")
     }
 }
